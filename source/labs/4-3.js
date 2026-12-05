@@ -1,0 +1,40 @@
+const { ctl, out, fig } = K.layout(root);
+let ori = 'h', a = 3, b = 2, h = 0, k = 0, u = 0.8, br = 1;
+const P = new K.Plot(fig, { xmin: -10, xmax: 10, ymin: -10, ymax: 10, equal: true });
+K.seg(ctl, { label: 'المحور القاطع', value: ori, options: [['h', 'أفقي'], ['v', 'رأسي']] }, v => { ori = v; upd(); });
+K.slider(ctl, { label: 'العدد \\(a\\)', min: 1, max: 6, step: 0.5, value: a }, v => { a = v; upd(); });
+K.slider(ctl, { label: 'العدد \\(b\\)', min: 1, max: 6, step: 0.5, value: b }, v => { b = v; upd(); });
+K.slider(ctl, { label: 'المركز \\(h\\)', min: -3, max: 3, step: 0.5, value: h }, v => { h = v; upd(); });
+K.slider(ctl, { label: 'المركز \\(k\\)', min: -3, max: 3, step: 0.5, value: k }, v => { k = v; upd(); });
+const su = K.slider(ctl, { label: 'موضع النقطة \\(P\\) على الفرع', min: -2, max: 2, step: 0.05, value: u }, v => { u = v; upd(); });
+K.seg(ctl, { label: 'الفرع', value: '1', options: [['1', 'الأول'], ['-1', 'الثاني']] }, v => { br = +v; upd(); });
+const ch = Math.cosh, sh = Math.sinh;
+const pos = (uu, s) => ori === 'h' ? [h + s * a * ch(uu), k + b * sh(uu)] : [h + b * sh(uu), k + s * a * ch(uu)];
+const foci = () => { const c = Math.hypot(a, b); return ori === 'h' ? [[h - c, k], [h + c, k]] : [[h, k - c], [h, k + c]]; };
+P.drags = [{ x: () => pos(u, br)[0], y: () => pos(u, br)[1], move: (x, y) => { const v = ori === 'h' ? (y - k) / b : (x - h) / b; u = Math.max(-2, Math.min(2, Math.round(Math.asinh(v) * 20) / 20)); su.v = u; upd(); } }];
+P.draw = p => {
+  const m = ori === 'h' ? b / a : a / b;
+  p.poly([[h - (ori === 'h' ? a : b), k - (ori === 'h' ? b : a)], [h + (ori === 'h' ? a : b), k - (ori === 'h' ? b : a)], [h + (ori === 'h' ? a : b), k + (ori === 'h' ? b : a)], [h - (ori === 'h' ? a : b), k + (ori === 'h' ? b : a)]], 'grid2', { close: true, w: 1.4, dash: [4, 4] });
+  p.fn(x => k + m * (x - h), 'mute', { dash: [6, 5], w: 1.4 }); p.fn(x => k - m * (x - h), 'mute', { dash: [6, 5], w: 1.4 });
+  [1, -1].forEach(s => p.param(t => pos(t, s)[0], t => pos(t, s)[1], -3, 3, 'c1', { w: 3 }));
+  const [F1, F2] = foci(), [px, py] = pos(u, br);
+  p.seg(px, py, F1[0], F1[1], 'c2', { w: 2.2 }); p.seg(px, py, F2[0], F2[1], 'c5', { w: 2.2 });
+  p.pt(h, k, 'c1', { r: 4.5 });
+  const V = ori === 'h' ? [[h - a, k], [h + a, k]] : [[h, k - a], [h, k + a]]; V.forEach(q => p.pt(q[0], q[1], 'c1', { r: 5.5 }));
+  p.pt(F1[0], F1[1], 'c2', { r: 6.5, label: 'F₁', lc: 'c2', dy: 14 }); p.pt(F2[0], F2[1], 'c5', { r: 6.5, label: 'F₂', lc: 'c5', dy: 14 });
+  p.pt(px, py, 'ink', { r: 7, ring: true, label: 'P' });
+};
+function upd() {
+  const f = v => K.fmt(v, 2), c = Math.hypot(a, b), [F1, F2] = foci(), [px, py] = pos(u, br);
+  const d1 = Math.hypot(px - F1[0], py - F1[1]), d2 = Math.hypot(px - F2[0], py - F2[1]);
+  const sx = h === 0 ? 'x^2' : '(x ' + (h > 0 ? '- ' + f(h) : '+ ' + f(-h)) + ')^2', sy = k === 0 ? 'y^2' : '(y ' + (k > 0 ? '- ' + f(k) : '+ ' + f(-k)) + ')^2';
+  const eq = ori === 'h' ? '\\dfrac{' + sx + '}{' + f(a * a) + '} - \\dfrac{' + sy + '}{' + f(b * b) + '} = 1' : '\\dfrac{' + sy + '}{' + f(a * a) + '} - \\dfrac{' + sx + '}{' + f(b * b) + '} = 1';
+  const m = ori === 'h' ? b / a : a / b;
+  K.legend(P, [['c1', '\\text{hyperbola}'], ['mute', '\\text{asymptotes}'], ['c2', 'PF_1'], ['c5', 'PF_2']]);
+  let html = '<h4>\\(' + eq + '\\)</h4><div>\\(c = \\sqrt{a^2 + b^2} = ' + f(c) + '\\)، البؤرتان \\((' + f(F1[0]) + ', ' + f(F1[1]) + ')\\) و \\((' + f(F2[0]) + ', ' + f(F2[1]) + ')\\)</div>';
+  html += '<div>خطا التقارب: \\(y ' + (k ? (k > 0 ? '- ' + f(k) : '+ ' + f(-k)) : '') + ' = \\pm ' + f(m) + (h ? '(x ' + (h > 0 ? '- ' + f(h) : '+ ' + f(-h)) + ')' : 'x') + '\\)</div>';
+  html += '<div class="big" style="font-size:18px">\\(|PF_1 - PF_2| = |' + f(d1) + ' - ' + f(d2) + '| = ' + f(Math.abs(d1 - d2)) + ' = 2a\\)</div>';
+  html += '<div class="verdict">الاختلاف المركزي \\(e = \\dfrac{c}{a} = ' + K.fmt(c / a, 3) + ' > 1\\). المستطيل المتقطع أبعاده \\(2a \\times 2b\\)، وقطراه هما خطا التقارب.</div>';
+  out.innerHTML = html; K.math(out); P.render();
+}
+upd();
