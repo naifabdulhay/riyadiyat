@@ -7,9 +7,10 @@ DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), 'dist'))
 SHOTS = os.path.abspath(os.path.join(os.path.dirname(__file__), 'shots'))
 os.makedirs(SHOTS, exist_ok=True)
 only = sys.argv[1:]
-pages = sorted(glob.glob(os.path.join(DIST, '*.html')))
+pages = sorted(glob.glob(os.path.join(DIST, '*.html')) + glob.glob(os.path.join(DIST, '*', '*.html')) + glob.glob(os.path.join(DIST, '*', '*', '*.html')))
+rel = lambda p: os.path.relpath(p, DIST)[:-5]
 if only:
-    pages = [p for p in pages if any(os.path.basename(p).startswith(o) for o in only)]
+    pages = [p for p in pages if any(rel(p).startswith(o) for o in only)]
 
 JS_TEST = r'''
 async () => {
@@ -83,7 +84,7 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     bad = 0
     for path in pages:
-        name = os.path.basename(path)[:-5]
+        name = rel(path).replace('/', '_')
         for vp, tag in [({'width': 1280, 'height': 900}, 'd'), ({'width': 390, 'height': 844}, 'm')]:
             ctx = br.new_context(viewport=vp, device_scale_factor=1 if tag == 'd' else 2)
             pg = ctx.new_page()
@@ -95,7 +96,7 @@ with sync_playwright() as p:
             wide = pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
             if tag == 'd':
                 pg.screenshot(path=os.path.join(SHOTS, name + '-top.png'))
-                if name != 'index':
+                if not name.endswith('index'):
                     lab = pg.query_selector('#lab')
                     if lab:
                         lab.scroll_into_view_if_needed(); pg.wait_for_timeout(200)
@@ -115,7 +116,7 @@ with sync_playwright() as p:
                         bad += 1
             else:
                 pg.screenshot(path=os.path.join(SHOTS, name + '-mob.png'))
-                if name != 'index':
+                if not name.endswith('index'):
                     lab = pg.query_selector('#lab')
                     if lab:
                         lab.scroll_into_view_if_needed(); pg.wait_for_timeout(200)

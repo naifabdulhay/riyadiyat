@@ -1,6 +1,6 @@
 import glob, warnings, sys
 bad = 0
-for f in sorted(glob.glob('content/l*.py')):
+for f in sorted(glob.glob('content/l*.py') + glob.glob('content/phys/*.py') + glob.glob('content/extra*.py')):
     with open(f, encoding='utf-8') as h:
         src = h.read()
     with warnings.catch_warnings():

@@ -180,7 +180,7 @@ def classify(q, cats, items, why, hint):
     return dict(t='classify', q=inline(q), c=[inline(x) for x in cats], items=[[inline(a), b] for a, b in items], why=inline(why), hint=inline(hint))
 
 
-def point(q, target, why, hint, view=(-6, 6, -6, 6), curves=None, params=None, pts=None, segs=None, tol=0.3, snap=0.5, equal=True, holes=None):
+def point(q, target, why, hint, view=(-6, 6, -6, 6), curves=None, params=None, pts=None, segs=None, tol=0.3, snap=0.5, equal=True, holes=None, **kw):
     """حدّد نقطة على الرسم. المنحنيات بصيغة المقيّم: مثل 'x^2-2' أو params [('3cos(t)','3sin(t)',0,360)] (الزوايا بالدرجات)."""
     d = dict(t='point', q=inline(q), target=list(target), why=inline(why), hint=inline(hint), view=list(view), tol=tol, snap=snap, equal=equal)
     if curves: d['curves'] = curves
@@ -188,6 +188,8 @@ def point(q, target, why, hint, view=(-6, 6, -6, 6), curves=None, params=None, p
     if pts: d['pts'] = [list(p) for p in pts]
     if segs: d['segs'] = [list(p) for p in segs]
     if holes: d['holes'] = [list(p) for p in holes]
+    for k2, v2 in kw.items():
+        if v2 is not None: d[k2] = v2
     return d
 
 

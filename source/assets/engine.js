@@ -175,7 +175,7 @@
       let px = this.X(x) + (o.dx || 0), py = this.Y(y) + (o.dy || 0);
       const w = g.measureText(t).width; if (g.textAlign === 'left') px = Math.min(Math.max(px, 4), this.W - w - 4); else if (g.textAlign === 'right') px = Math.max(Math.min(px, this.W - 4), w + 4); else px = Math.min(Math.max(px, w / 2 + 4), this.W - w / 2 - 4);
       py = Math.min(Math.max(py, 10), this.H - 10);
-      this._halo(t, px, py); g.restore();
+      if (c === 'paper' || o.halo === false) g.fillText(t, px, py); else this._halo(t, px, py); g.restore();
     }
     seg(x1, y1, x2, y2, c, o) {
       o = o || {}; const g = this.g; g.save(); g.strokeStyle = color(c); g.lineWidth = o.w || 2; if (o.dash) g.setLineDash(o.dash);
@@ -256,7 +256,7 @@
   }
   function legend(plot, items) {
     let lg = plot.host.querySelector('.legend'); if (!lg) { lg = el('div', 'legend'); plot.host.appendChild(lg); }
-    lg.innerHTML = ''; items.forEach(([c, t]) => { const s = el('span'); const i = el('i'); i.style.background = color(c); const m = el('span'); tex(m, t); s.appendChild(i); s.appendChild(m); lg.appendChild(s); });
+    lg.innerHTML = ''; items.forEach(([c, t]) => { const s = el('span'); const i = el('i'); i.style.background = color(c); const m = el('span'); if (/[\u0600-\u06FF]/.test(t)) m.textContent = t; else tex(m, t); s.appendChild(i); s.appendChild(m); lg.appendChild(s); });
   }
 
   /* ---------- تقييم الإجابات ---------- */
@@ -265,7 +265,7 @@
   }
   function prep(src) {
     return normDigits(src).toLowerCase().replace(/\s+/g, '').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/pi/g, 'π')
-      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/[°%]/g, '').replace(/θ|ث/g, 't').replace(/س/g, 'x');
+      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/[°%]/g, '').replace(/θ|ث/g, 't').replace(/س/g, 'x').replace(/(\d)x10\^/g, '$1*10^').replace(/−/g, '-');
   }
   function evalExpr(src, vars) {
     let s = prep(src).replace(/[؀-ۿ]/g, '');
@@ -285,7 +285,7 @@
       if (c === '|') { i++; inAbs++; const v = E(); inAbs--; if (s[i] !== '|') throw 0; i++; return Math.abs(v); }
       if (c === 'π') { i++; return Math.PI; }
       if (c === '√') { i++; return Math.sqrt(P()); }
-      const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)); if (m) { i += m[0].length; return parseFloat(m[0]); }
+      const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i)); if (m) { i += m[0].length; return parseFloat(m[0]); }
       const f = /^(sqrt|log|ln|sin|cos|tan|sec|csc|cot|abs)/.exec(s.slice(i));
       if (f) { i += f[0].length; let pw = 1; if (s[i] === '^') { i++; const mm = /^(\d+)/.exec(s.slice(i)); if (!mm) throw 0; pw = +mm[1]; i += mm[0].length; } const a = P(); return Math.pow(FN[f[0]](a), pw); }
       if (c === 'e') { i++; return Math.E; }
@@ -310,6 +310,15 @@
       .replace(/[×·*]/g, '').replace(/÷/g, '/').replace(/،/g, ',').replace(/س/g, 'x').replace(/ص/g, 'y').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/[.。]$/, '').replace(/\{|\}/g, '');
   }
   function near(a, b, tol) { return Math.abs(a - b) <= tol; }
+  function numOf(txt, q) {
+    let v = evalExpr(txt); if (v != null || !q.unit) return v;
+    const t = String(txt).trim();
+    for (let j = t.length - 1; j >= 1; j--) {
+      const suf = t.slice(j);
+      if (/^[a-zA-Zµμ°Ω]/.test(suf) && /^[a-zA-Zµμ°Ω\/·^²³\d\-\s.]*$/.test(suf)) { v = evalExpr(t.slice(0, j)); if (v != null) return v; }
+    }
+    return null;
+  }
   function checkAnswer(q, raw) {
     const txt = String(raw || '').trim(); if (!txt) return { empty: true };
     if (q.acc && q.acc.some(a => normStr(a) === normStr(txt))) return { ok: true };
@@ -324,8 +333,8 @@
       return { ok: true };
     }
     if (q.num != null) {
-      const v = evalExpr(txt); if (v == null) return { ok: false, parse: true };
-      const tol = q.tol != null ? q.tol : (0.011 + Math.abs(q.num) * 0.002);
+      const v = numOf(txt, q); if (v == null) return { ok: false, parse: true };
+      const tol = q.tol != null ? q.tol : q.rtol != null ? Math.abs(q.num) * q.rtol : (q.num !== 0 && Math.abs(q.num) < 0.05 ? Math.abs(q.num) * 0.01 : 0.011 + Math.abs(q.num) * 0.002);
       if (near(v, q.num, tol)) return { ok: true };
       if (q.mis) for (const m of q.mis) { if (m.num != null && near(v, m.num, tol)) return { ok: false, msg: m.msg }; }
       return { ok: false };
@@ -492,7 +501,7 @@
       resetFn = () => rows.forEach(r2 => r2 && r2.classList.remove('wrong'));
     } else if (q.t === 'point') {
       const v = q.view || [-6, 6, -6, 6]; const fig = el('div', 'fig qfig'); area.appendChild(fig);
-      const P = new Plot(fig, { xmin: v[0], xmax: v[1], ymin: v[2], ymax: v[3], equal: q.equal !== false, xlab: q.xlab || 'x', ylab: q.ylab || 'y' });
+      const P = new Plot(fig, { xmin: v[0], xmax: v[1], ymin: v[2], ymax: v[3], equal: q.equal !== false, xlab: q.xlab || 'x', ylab: q.ylab || 'y', xstep: q.xstep || null, ystep: q.ystep || null });
       let mark = null; const snap = q.snap || 0.5;
       const rd = el('div', 'qpt'); rd.innerHTML = 'اضغط على الرسم لتضع النقطة، أو اكتب إحداثييها: <label>x = <input inputmode="decimal" aria-label="الإحداثي x"></label> <label>y = <input inputmode="decimal" aria-label="الإحداثي y"></label>';
       area.appendChild(rd); const [ix, iy] = $$('input', rd);
@@ -507,12 +516,13 @@
         (q.holes || []).forEach(pp => p.pt(pp[0], pp[1], 'c1', { r: 5.5, hollow: true }));
         if (mark) p.pt(mark[0], mark[1], solved ? 'ok' : 'c2', { r: 7, ring: true, label: '(' + fmt(mark[0], 2) + ', ' + fmt(mark[1], 2) + ')' });
       };
-      P.cv.addEventListener('click', e => { if (solved) return; const r = P.cv.getBoundingClientRect(); const x = Math.round(P.wx(e.clientX - r.left) / snap) * snap, y = Math.round(P.wy(e.clientY - r.top) / snap) * snap; place(x, y); });
+      P.cv.addEventListener('click', e => { if (solved) return; const r = P.cv.getBoundingClientRect(); const sx = q.snapx || snap, sy = q.snapy || snap; const x = Math.round(P.wx(e.clientX - r.left) / sx) * sx, y = Math.round(P.wy(e.clientY - r.top) / sy) * sy; place(x, y); });
       box._place = place;
       checkBtn('تحقق من موضع النقطة', cb => {
         if (!mark) return notice('ضع النقطة على الرسم أولًا');
         tries++; const d = Math.hypot(mark[0] - q.target[0], mark[1] - q.target[1]);
-        if (d <= (q.tol || 0.3)) { ix.disabled = iy.disabled = true; win(cb); P.render(); }
+        const inTol = q.tolx != null ? (Math.abs(mark[0] - q.target[0]) <= q.tolx && Math.abs(mark[1] - q.target[1]) <= q.toly) : d <= (q.tol || 0.3);
+        if (inTol) { ix.disabled = iy.disabled = true; win(cb); P.render(); }
         else showFb(false, 'النقطة التي اخترتها \\((' + fmt(mark[0], 2) + ', ' + fmt(mark[1], 2) + ')\\) ليست في الموضع المطلوب.');
       });
       resetFn = () => { mark = null; ix.value = ''; iy.value = ''; P.render(); };
@@ -547,7 +557,7 @@
   function initQuiz() {
     const root = $('#quiz-root'); const L = window.LESSON || {}; const Q = window.QUIZ || [];
     if (root && Q.length) {
-      const key = 'm31:' + L.id + ':best'; const st = { done: [], first: [] };
+      const key = (L.store || ('m31:' + L.id)) + ':best'; const st = { done: [], first: [] };
       const head = el('div', 'qhead', '<div class="prog" aria-hidden="true"><i></i></div><div class="score" aria-live="polite"></div><button type="button" class="btn s">أعد الاختبار</button>');
       const list = el('div', 'quiz');
       const res = el('div', 'card result', '<div>نتيجتك: الإجابات الصحيحة من أول محاولة</div><div class="big"></div><p class="rm"></p>'); res.hidden = true;
@@ -586,7 +596,7 @@
     }
   }
   function initIndex() {
-    $$('[data-prog]').forEach(p => { const id = p.dataset.prog; const n = +p.dataset.n || 1; const b = store.get('m31:' + id + ':best', 0); p.querySelector('i').style.width = Math.min(100, b / n * 100) + '%'; if (b) p.title = 'أفضل نتيجة: ' + b + ' من ' + n; });
+    $$('[data-prog]').forEach(p => { const id = p.dataset.prog; const n = +p.dataset.n || 1; const b = store.get((id.indexOf(':') > 0 ? id : 'm31:' + id) + ':best', 0); p.querySelector('i').style.width = Math.min(100, b / n * 100) + '%'; if (b) p.title = 'أفضل نتيجة: ' + b + ' من ' + n; });
   }
 
   function layout(root) {
