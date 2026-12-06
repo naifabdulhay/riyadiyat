@@ -3,6 +3,42 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const FEM = document.documentElement.classList.contains('fem');
+  const FW = {"تحقق من إجابتي": "تحققي من إجابتي", "حاول مجددًا": "حاولي مجددًا", "ضع النقطة على الرسم أولًا": "ضعي النقطة على الرسم أولًا", "صنّف كل العناصر أولًا": "صنّفي كل العناصر أولًا", "راجع خطوات الحل، فهناك خطوة تحتاج إلى تدقيق.": "راجعي خطوات الحل، فهناك خطوة تحتاج إلى تدقيق.", "تحقق": "تحققي", "تحقق من موضع النقطة": "تحققي من موضع النقطة", "تحقق من فهمك": "تحققي من فهمك", "تحقق من المطابقة": "تحققي من المطابقة", "تحقق من التصنيف": "تحققي من التصنيف", "تحقق من الترتيب": "تحققي من الترتيب", "اكتب إجابتك": "اكتبي إجابتك", "اكتب إجابتك أولًا": "اكتبي إجابتك أولًا", "افصل بين الإجابات بفاصلة": "افصلي بين الإجابات بفاصلة", "اعرض الحل": "اعرضي الحل", "اعرض التلميح": "اعرضي التلميح", "اضغط على الخطوة التي تظن أن فيها الخطأ": "اضغطي على الخطوة التي تظنين أن فيها الخطأ", "ارجع إلى المفهوم الأساسي في الشرح.": "ارجعي إلى الفكرة الأساسية في الشرح.", "ارجع إلى الشرح والنشاط التفاعلي، ثم أعد الاختبار.": "لا بأس؛ ارجعي إلى الشرح والنشاط التفاعلي، ثم أعيدي الاختبار، وستتحسن نتيجتك.", "اختر كل الإجابات الصحيحة": "اختاري كل الإجابات الصحيحة", "اختر حرفًا لكل عنصر أولًا": "اختاري حرفًا لكل عنصر أولًا", "اختر إجابة واحدة على الأقل": "اختاري إجابة واحدة على الأقل", "اختر إجابة أولًا": "اختاري إجابة أولًا", "ابدأ الحل خطوة بخطوة": "ابدئي الحل خطوة بخطوة", "أكمل كل الفراغات أولًا": "أكملي كل الفراغات أولًا", "أكمل الفراغات": "أكملي الفراغات", "أداء جيد جدًا؛ راجع الأسئلة التي احتجت فيها إلى أكثر من محاولة.": "أداء جميل جدًّا! راجعي الأسئلة التي احتجتِ فيها إلى أكثر من محاولة لتكسبي النجمة الثالثة.", "ممتاز! أتقنت أهداف هذا الدرس.": "ممتازة! أتقنتِ أهداف هذا الدرس، وكسبتِ وسامه.", "أعد الاختبار": "أعيدي الاختبار", "اكتشف الخطأ": "اكتشفي الخطأ", "لم أتمكن من قراءة الإجابة؛ اكتبها عددًا أو كسرًا مثل 3/4 أو 2.5.": "لم أتمكن من قراءة الإجابة؛ اكتبيها عددًا أو كسرًا مثل 3/4 أو 2.5.", "تعذّر تشغيل النشاط في هذا المتصفح.": "تعذّر تشغيل النشاط في هذا المتصفح.", "اختر": "اختاري"};
+  const W = s => (FEM && FW[s]) || s;
+  const LIVELY = document.documentElement.classList.contains('lively');
+  const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const PR_OK = ['أحسنتِ! 🌟', 'رائعة! ✨', 'تفكير علمي جميل 💡', 'ممتازة، استمري!', 'هكذا تفكر العالِمة 🔬', 'يا سلام عليكِ! 👏', 'إجابة واثقة 💪'];
+  const PR_BAD = ['لا بأس، الخطأ خطوة في طريق الفهم 🌱', 'قربتِ! جرّبي مرة أخرى 💪', 'خذي نفَسًا، واقرئي السؤال من جديد 🌿', 'كل عالِمة تخطئ ثم تكتشف 🔍'];
+  const CONF = ['#f7b538', '#f2716b', '#8b6ee8', '#33b493', '#4aa8f0', '#ff8fb8'];
+  function burst(host, x, y) {
+    if (RM || !host) return;
+    for (let i = 0; i < 16; i++) {
+      const sp = document.createElement('i'); sp.className = 'spark'; const a = Math.random() * 6.283, d = 28 + Math.random() * 56;
+      sp.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + CONF[i % CONF.length] + ';--dx:' + (Math.cos(a) * d).toFixed(0) + 'px;--dy:' + (Math.sin(a) * d).toFixed(0) + 'px';
+      host.appendChild(sp); setTimeout(() => sp.remove(), 950);
+    }
+  }
+  function burstAt(host, target) {
+    if (!host || !target) return; const hb = host.getBoundingClientRect(), tb = target.getBoundingClientRect();
+    burst(host, tb.left - hb.left + Math.min(60, tb.width / 2), tb.top - hb.top + 16);
+  }
+  function confetti() {
+    if (RM) return;
+    const c = document.createElement('canvas'); c.className = 'confetti'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+    const g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    c.width = w * dpr; c.height = h * dpr; g.scale(dpr, dpr);
+    const P = []; for (let i = 0; i < 150; i++) P.push({ x: w / 2 + (Math.random() - 0.5) * w * 0.5, y: h * 0.42, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 12 - 3, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.35, a: 6 + Math.random() * 7, b: 4 + Math.random() * 4, c: CONF[i % CONF.length] });
+    const t0 = performance.now();
+    (function fr(t) {
+      const dt = t - t0; g.clearRect(0, 0, w, h);
+      P.forEach(p => { p.vy += 0.27; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - dt / 3000); g.fillStyle = p.c; g.fillRect(-p.a / 2, -p.b / 2, p.a, p.b); g.restore(); });
+      if (dt < 3000) requestAnimationFrame(fr); else c.remove();
+    })(t0);
+  }
+  function starsOf(best, n, done) { if (!done && !best) return 0; const r = best / (n || 1); return r >= 0.9 ? 3 : r >= 0.7 ? 2 : 1; }
+  function starStr(k) { return '★★★'.slice(0, k) + '☆☆☆'.slice(0, 3 - k); }
   let UID = 0;
   const PLOTS = [];
 
@@ -344,7 +380,7 @@
   }
 
   /* ---------- الأسئلة ---------- */
-  const TAGS = { mcq: 'اختيار من متعدد', short: 'إجابة قصيرة', app: 'تطبيق عملي', order: 'ترتيب خطوات', tf: 'صواب أم خطأ', multi: 'اختر كل الإجابات الصحيحة', match: 'مطابقة', fill: 'أكمل الفراغات', classify: 'تصنيف', point: 'حدّد على الرسم', error: 'اكتشف الخطأ' };
+  const TAGS = { mcq: 'اختيار من متعدد', short: 'إجابة قصيرة', app: 'تطبيق عملي', order: 'ترتيب خطوات', tf: 'صواب أم خطأ', multi: W('اختر كل الإجابات الصحيحة'), match: 'مطابقة', fill: W('أكمل الفراغات'), classify: 'تصنيف', point: 'حدّد على الرسم', error: W('اكتشف الخطأ') };
   const LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
   function seedOf(s) { let v = 7; for (const ch of String(s)) v = (v * 31 + ch.charCodeAt(0)) % 100003; return v; }
   function shuffleOrder(n, seed) {
@@ -356,7 +392,7 @@
   function buildQ(q, idx, opt) {
     opt = opt || {};
     const box = el('div', 'q' + (opt.inline ? ' inline' : '')); box.id = opt.id || ('q' + idx);
-    const tag = opt.inline ? 'تحقق من فهمك' : ('السؤال ' + (idx + 1) + ' · ' + (TAGS[q.t] || ''));
+    const tag = opt.inline ? W('تحقق من فهمك') : ('السؤال ' + (idx + 1) + ' · ' + (TAGS[q.t] || ''));
     box.innerHTML = '<span class="tag t-' + q.t + (q.t === 'app' ? ' app' : '') + '"></span><div class="qt"></div><div class="area"></div>' +
       '<div class="fb" hidden role="status" aria-live="polite"><div class="h"></div><div class="msg"></div><div class="hint" hidden></div><div class="btns"></div></div>';
     box.querySelector('.tag').textContent = tag; box.querySelector('.qt').innerHTML = q.q;
@@ -367,14 +403,15 @@
     function showFb(ok, msg) {
       fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'bad');
       fb.querySelector('.h').textContent = ok ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة';
-      const m = fb.querySelector('.msg'); m.innerHTML = ok ? (q.why || '') : (msg || q.wrong || 'راجع خطوات الحل، فهناك خطوة تحتاج إلى تدقيق.');
+      if (LIVELY) { const pr = el('span', 'praise', pick(ok ? PR_OK : PR_BAD)); fb.querySelector('.h').appendChild(pr); if (ok) setTimeout(() => burstAt(box, fb), 30); }
+      const m = fb.querySelector('.msg'); m.innerHTML = ok ? (q.why || '') : (msg || q.wrong || W('راجع خطوات الحل، فهناك خطوة تحتاج إلى تدقيق.'));
       const h = fb.querySelector('.hint'); const b = fb.querySelector('.btns'); b.innerHTML = '';
       if (ok) { h.hidden = true; }
       else {
-        h.hidden = true; h.innerHTML = '<b>تلميح:</b> ' + (q.hint || 'ارجع إلى المفهوم الأساسي في الشرح.');
-        const hb = el('button', 'btn s', 'اعرض التلميح'); hb.type = 'button'; hb.addEventListener('click', () => { h.hidden = false; hb.remove(); math(h); }); b.appendChild(hb);
-        const rb = el('button', 'btn s p', 'حاول مجددًا'); rb.type = 'button'; rb.addEventListener('click', reset); b.appendChild(rb);
-        if (tries >= 2 && q.why) { const sb = el('button', 'btn s', 'اعرض الحل'); sb.type = 'button'; sb.addEventListener('click', () => { m.innerHTML = '<b>الحل:</b> ' + q.why; math(m); sb.remove(); }); b.appendChild(sb); }
+        h.hidden = true; h.innerHTML = '<b>تلميح:</b> ' + (q.hint || W('ارجع إلى المفهوم الأساسي في الشرح.'));
+        const hb = el('button', 'btn s', W('اعرض التلميح')); hb.type = 'button'; hb.addEventListener('click', () => { h.hidden = false; hb.remove(); math(h); }); b.appendChild(hb);
+        const rb = el('button', 'btn s p', W('حاول مجددًا')); rb.type = 'button'; rb.addEventListener('click', reset); b.appendChild(rb);
+        if (tries >= 2 && q.why) { const sb = el('button', 'btn s', W('اعرض الحل')); sb.type = 'button'; sb.addEventListener('click', () => { m.innerHTML = '<b>الحل:</b> ' + q.why; math(m); sb.remove(); }); b.appendChild(sb); }
         if (tries === 1 && q.hint) { /* التلميح متاح بالزر */ }
       }
       math(fb);
@@ -401,9 +438,9 @@
       });
       box._optByK = btnsByK;
       area.appendChild(wrap);
-      const cb = el('button', 'btn p', 'تحقق من إجابتي'); cb.type = 'button'; const bt = el('div', 'btns'); bt.appendChild(cb); area.appendChild(bt);
+      const cb = el('button', 'btn p', W('تحقق من إجابتي')); cb.type = 'button'; const bt = el('div', 'btns'); bt.appendChild(cb); area.appendChild(bt);
       cb.addEventListener('click', () => {
-        if (solved) return; if (chosen == null) { fb.hidden = false; fb.className = 'fb bad'; fb.querySelector('.h').textContent = 'اختر إجابة أولًا'; fb.querySelector('.msg').textContent = ''; fb.querySelector('.btns').innerHTML = ''; fb.querySelector('.hint').hidden = true; return; }
+        if (solved) return; if (chosen == null) { fb.hidden = false; fb.className = 'fb bad'; fb.querySelector('.h').textContent = W('اختر إجابة أولًا'); fb.querySelector('.msg').textContent = ''; fb.querySelector('.btns').innerHTML = ''; fb.querySelector('.hint').hidden = true; return; }
         tries++; const ans = q.t === 'tf' ? (q.a ? 0 : 1) : q.a; const ok = chosen === ans; const btn = btnsByK[chosen];
         if (ok) { solved = true; btn.classList.add('good'); cb.disabled = true; showFb(true); finish(true); }
         else { btn.classList.add('wrong'); showFb(false, q.fb && q.fb[chosen]); }
@@ -424,7 +461,7 @@
         math(ol);
       };
       draw(); area.appendChild(ol);
-      const cb = el('button', 'btn p', 'تحقق من الترتيب'); cb.type = 'button'; const bt = el('div', 'btns'); bt.appendChild(cb); area.appendChild(bt);
+      const cb = el('button', 'btn p', W('تحقق من الترتيب')); cb.type = 'button'; const bt = el('div', 'btns'); bt.appendChild(cb); area.appendChild(bt);
       cb.addEventListener('click', () => { if (solved) return; tries++; const ok = order.every((k, i) => k === i); if (ok) { solved = true; ol.classList.add('good'); cb.disabled = true; draw(); showFb(true); finish(true); } else { const firstBad = order.findIndex((k, i) => k !== i); showFb(false, 'الخطوة رقم ' + (firstBad + 1) + ' ليست في مكانها الصحيح.'); } });
       box._order = order; box._setOrder = (o) => { order.splice(0, order.length, ...o); draw(); };
     } else if (q.t === 'multi') {
@@ -437,8 +474,8 @@
         wrap.appendChild(b); btns[k] = b;
       });
       box._optByK = btns; area.appendChild(wrap);
-      checkBtn('تحقق من إجابتي', cb => {
-        if (!sel.size) return notice('اختر إجابة واحدة على الأقل');
+      checkBtn(W('تحقق من إجابتي'), cb => {
+        if (!sel.size) return notice(W('اختر إجابة واحدة على الأقل'));
         tries++; const A = new Set(q.a); const miss = q.a.filter(k => !sel.has(k)).length; const extra = [...sel].filter(k => !A.has(k));
         if (!miss && !extra.length) { q.a.forEach(k => btns[k].classList.add('good')); win(cb); }
         else { extra.forEach(k => btns[k].classList.add('wrong')); showFb(false, (extra.length ? 'اخترت ' + extra.length + ' إجابة غير صحيحة (مُعلَّمة بالأحمر). ' : '') + (miss ? 'وما زالت هناك ' + miss + ' إجابة صحيحة لم تخترها.' : '')); }
@@ -450,15 +487,15 @@
       const right = el('div', 'mright'); order.forEach((k, p) => { const d = el('div', 'mr'); d.innerHTML = '<span class="l">' + LET[p] + '</span><span class="tx"></span>'; d.querySelector('.tx').innerHTML = q.r[k]; right.appendChild(d); });
       const rows = el('div', 'mrows'); const sels = [];
       q.l.forEach((lt, i) => {
-        const row = el('div', 'mrow'); row.innerHTML = '<div class="ml"></div><select aria-label="اختر الحرف المطابق"><option value="">اختر</option></select>';
+        const row = el('div', 'mrow'); row.innerHTML = '<div class="ml"></div><select aria-label="اختر الحرف المطابق"><option value="">' + W('اختر') + '</option></select>';
         row.querySelector('.ml').innerHTML = lt; const sl = row.querySelector('select');
         order.forEach((k, p) => { const op = document.createElement('option'); op.value = k; op.textContent = LET[p]; sl.appendChild(op); });
         sl.addEventListener('change', () => row.classList.remove('wrong')); rows.appendChild(row); sels.push(sl);
       });
       const mt = el('div', 'mt'); mt.appendChild(rows); mt.appendChild(right); area.appendChild(mt);
       box._match = (vals) => vals.forEach((v, i) => { sels[i].value = v; });
-      checkBtn('تحقق من المطابقة', cb => {
-        if (sels.some(s2 => s2.value === '')) return notice('اختر حرفًا لكل عنصر أولًا');
+      checkBtn(W('تحقق من المطابقة'), cb => {
+        if (sels.some(s2 => s2.value === '')) return notice(W('اختر حرفًا لكل عنصر أولًا'));
         tries++; let bad = 0; sels.forEach((s2, i) => { const ok = +s2.value === ans[i]; s2.parentNode.classList.toggle('wrong', !ok); s2.parentNode.classList.toggle('good', ok); if (!ok) bad++; });
         if (!bad) { sels.forEach(s2 => { s2.disabled = true; }); win(cb); } else showFb(false, bad + ' من ' + sels.length + ' غير متطابقة (مُعلَّمة بالأحمر).');
       });
@@ -475,8 +512,8 @@
       });
       area.appendChild(p);
       box._fill = (vals) => vals.forEach((v, i) => { ctrls[i].value = v; });
-      const btn = checkBtn('تحقق', cb => {
-        if (ctrls.some(c => c.value === '')) return notice('أكمل كل الفراغات أولًا');
+      const btn = checkBtn(W('تحقق'), cb => {
+        if (ctrls.some(c => c.value === '')) return notice(W('أكمل كل الفراغات أولًا'));
         tries++; let bad = 0;
         ctrls.forEach((c, i) => { const b = q.b[i]; const ok = b.o ? +c.value === b.a : checkAnswer(b, c.value).ok; c.parentNode.classList.toggle('wrong', !ok); c.parentNode.classList.toggle('good', ok); if (!ok) bad++; });
         if (!bad) { ctrls.forEach(c => { c.disabled = true; }); win(cb); } else showFb(false, (bad === 1 ? 'فراغ واحد' : bad + ' فراغات') + ' غير صحيحة (مُعلَّمة بالأحمر).');
@@ -493,8 +530,8 @@
       });
       area.appendChild(list);
       box._classify = (vals) => vals.forEach((v, k) => { pick[k] = v; $$('.copts button', rows[k]).forEach((x, ci) => x.setAttribute('aria-pressed', String(ci === v))); });
-      checkBtn('تحقق من التصنيف', cb => {
-        if (q.items.some((_, k) => pick[k] == null)) return notice('صنّف كل العناصر أولًا');
+      checkBtn(W('تحقق من التصنيف'), cb => {
+        if (q.items.some((_, k) => pick[k] == null)) return notice(W('صنّف كل العناصر أولًا'));
         tries++; let bad = 0; q.items.forEach((it, k) => { const ok = pick[k] === it[1]; rows[k].classList.toggle('wrong', !ok); rows[k].classList.toggle('good', ok); if (!ok) bad++; });
         if (!bad) win(cb); else showFb(false, bad + ' من ' + q.items.length + ' في غير مكانها الصحيح (مُعلَّمة بالأحمر).');
       });
@@ -503,7 +540,7 @@
       const v = q.view || [-6, 6, -6, 6]; const fig = el('div', 'fig qfig'); area.appendChild(fig);
       const P = new Plot(fig, { xmin: v[0], xmax: v[1], ymin: v[2], ymax: v[3], equal: q.equal !== false, xlab: q.xlab || 'x', ylab: q.ylab || 'y', xstep: q.xstep || null, ystep: q.ystep || null });
       let mark = null; const snap = q.snap || 0.5;
-      const rd = el('div', 'qpt'); rd.innerHTML = 'اضغط على الرسم لتضع النقطة، أو اكتب إحداثييها: <label>x = <input inputmode="decimal" aria-label="الإحداثي x"></label> <label>y = <input inputmode="decimal" aria-label="الإحداثي y"></label>';
+      const rd = el('div', 'qpt'); rd.innerHTML = (FEM ? 'اضغطي على الرسم لتضعي النقطة، أو اكتبي إحداثييها: ' : 'اضغط على الرسم لتضع النقطة، أو اكتب إحداثييها: ') + '<label>x = <input inputmode="decimal" aria-label="الإحداثي x"></label> <label>y = <input inputmode="decimal" aria-label="الإحداثي y"></label>';
       area.appendChild(rd); const [ix, iy] = $$('input', rd);
       const place = (x, y) => { mark = [x, y]; ix.value = fmt(x, 2); iy.value = fmt(y, 2); P.render(); };
       const sync = () => { const x = evalExpr(ix.value), y = evalExpr(iy.value); if (x != null && y != null) { mark = [x, y]; P.render(); } };
@@ -518,8 +555,8 @@
       };
       P.cv.addEventListener('click', e => { if (solved) return; const r = P.cv.getBoundingClientRect(); const sx = q.snapx || snap, sy = q.snapy || snap; const x = Math.round(P.wx(e.clientX - r.left) / sx) * sx, y = Math.round(P.wy(e.clientY - r.top) / sy) * sy; place(x, y); });
       box._place = place;
-      checkBtn('تحقق من موضع النقطة', cb => {
-        if (!mark) return notice('ضع النقطة على الرسم أولًا');
+      checkBtn(W('تحقق من موضع النقطة'), cb => {
+        if (!mark) return notice(W('ضع النقطة على الرسم أولًا'));
         tries++; const d = Math.hypot(mark[0] - q.target[0], mark[1] - q.target[1]);
         const inTol = q.tolx != null ? (Math.abs(mark[0] - q.target[0]) <= q.tolx && Math.abs(mark[1] - q.target[1]) <= q.toly) : d <= (q.tol || 0.3);
         if (inTol) { ix.disabled = iy.disabled = true; win(cb); P.render(); }
@@ -531,23 +568,23 @@
       q.steps.forEach((st, k) => { const b = el('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.innerHTML = '<span class="l">' + (k + 1) + '</span><span class="tx"></span>'; b.querySelector('.tx').innerHTML = st; b.addEventListener('click', () => { if (solved) return; btns.forEach(x => x.setAttribute('aria-checked', 'false')); b.setAttribute('aria-checked', 'true'); ch = k; }); wrap.appendChild(b); btns.push(b); });
       box._optByK = btns; area.appendChild(wrap);
       checkBtn('هذه الخطوة فيها الخطأ', cb => {
-        if (ch == null) return notice('اضغط على الخطوة التي تظن أن فيها الخطأ');
+        if (ch == null) return notice(W('اضغط على الخطوة التي تظن أن فيها الخطأ'));
         tries++; if (ch === q.bad) { btns[ch].classList.add('wrong'); btns[ch].classList.add('found'); win(cb); } else { btns[ch].classList.add('good'); showFb(false, (q.fb && q.fb[ch]) || 'الخطوة ' + (ch + 1) + ' صحيحة؛ ابحث في خطوة أخرى.'); }
       });
       resetFn = () => { btns.forEach(b => { b.classList.remove('good'); b.setAttribute('aria-checked', 'false'); }); ch = null; };
     } else {
       const w = el('div', 'ain'); const id = 'in' + (++UID) + '_' + idx;
-      w.innerHTML = '<input id="' + id + '" autocomplete="off" spellcheck="false" aria-label="إجابتك">' + (q.unit ? '<span class="unit"></span>' : '') + '<button type="button" class="btn p">تحقق</button>';
-      const inp = $('input', w); inp.placeholder = q.ph || (q.set ? 'افصل بين الإجابات بفاصلة' : 'اكتب إجابتك'); if (q.num != null && !q.acc) inp.inputMode = 'decimal';
+      w.innerHTML = '<input id="' + id + '" autocomplete="off" spellcheck="false" aria-label="إجابتك">' + (q.unit ? '<span class="unit"></span>' : '') + '<button type="button" class="btn p">' + W('تحقق') + '</button>';
+      const inp = $('input', w); inp.placeholder = q.ph || (q.set ? W('افصل بين الإجابات بفاصلة') : W('اكتب إجابتك')); if (q.num != null && !q.acc) inp.inputMode = 'decimal';
       if (q.unit) w.querySelector('.unit').textContent = q.unit;
       area.appendChild(w);
       if (q.note) { const n = el('div', 'score', q.note); area.appendChild(n); }
       const go = () => {
         if (solved) return; const r = checkAnswer(q, inp.value);
-        if (r.empty) { fb.hidden = false; fb.className = 'fb bad'; fb.querySelector('.h').textContent = 'اكتب إجابتك أولًا'; fb.querySelector('.msg').textContent = ''; fb.querySelector('.btns').innerHTML = ''; fb.querySelector('.hint').hidden = true; return; }
+        if (r.empty) { fb.hidden = false; fb.className = 'fb bad'; fb.querySelector('.h').textContent = W('اكتب إجابتك أولًا'); fb.querySelector('.msg').textContent = ''; fb.querySelector('.btns').innerHTML = ''; fb.querySelector('.hint').hidden = true; return; }
         tries++;
         if (r.ok) { solved = true; inp.readOnly = true; $('button', w).disabled = true; showFb(true); finish(true); }
-        else showFb(false, r.msg || (r.parse ? 'لم أتمكن من قراءة الإجابة؛ اكتبها عددًا أو كسرًا مثل 3/4 أو 2.5.' : r.count ? 'عدد الحلول الذي كتبته غير صحيح.' : null));
+        else showFb(false, r.msg || (r.parse ? W('لم أتمكن من قراءة الإجابة؛ اكتبها عددًا أو كسرًا مثل 3/4 أو 2.5.') : r.count ? 'عدد الحلول الذي كتبته غير صحيح.' : null));
       };
       $('button', w).addEventListener('click', go); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     }
@@ -558,7 +595,7 @@
     const root = $('#quiz-root'); const L = window.LESSON || {}; const Q = window.QUIZ || [];
     if (root && Q.length) {
       const key = (L.store || ('m31:' + L.id)) + ':best'; const st = { done: [], first: [] };
-      const head = el('div', 'qhead', '<div class="prog" aria-hidden="true"><i></i></div><div class="score" aria-live="polite"></div><button type="button" class="btn s">أعد الاختبار</button>');
+      const head = el('div', 'qhead', '<div class="prog" aria-hidden="true"><i></i></div><div class="score" aria-live="polite"></div><button type="button" class="btn s">' + (FEM ? 'أعيدي الاختبار' : 'أعد الاختبار') + '</button>');
       const list = el('div', 'quiz');
       const res = el('div', 'card result', '<div>نتيجتك: الإجابات الصحيحة من أول محاولة</div><div class="big"></div><p class="rm"></p>'); res.hidden = true;
       root.appendChild(head); root.appendChild(list); root.appendChild(res);
@@ -566,11 +603,19 @@
         $('.prog i', head).style.width = (st.done.length / Q.length * 100) + '%';
         $('.score', head).textContent = 'أجبت إجابة صحيحة عن ' + st.done.length + ' من ' + Q.length + ' · من أول محاولة: ' + st.first.length;
         res.hidden = st.done.length < Q.length; $('.big', res).textContent = st.first.length + ' / ' + Q.length;
-        $('.rm', res).textContent = st.first.length === Q.length ? 'ممتاز! أتقنت أهداف هذا الدرس.' : st.first.length >= Q.length * 0.7 ? 'أداء جيد جدًا؛ راجع الأسئلة التي احتجت فيها إلى أكثر من محاولة.' : 'ارجع إلى الشرح والنشاط التفاعلي، ثم أعد الاختبار.';
+        $('.rm', res).textContent = st.first.length === Q.length ? W('ممتاز! أتقنت أهداف هذا الدرس.') : st.first.length >= Q.length * 0.7 ? W('أداء جيد جدًا؛ راجع الأسئلة التي احتجت فيها إلى أكثر من محاولة.') : W('ارجع إلى الشرح والنشاط التفاعلي، ثم أعد الاختبار.');
         if (st.first.length > store.get(key, 0)) store.set(key, st.first.length);
+        if (LIVELY && st.done.length === Q.length && !st.cel) {
+          st.cel = true; store.set(key.replace(/:best$/, ':done'), 1);
+          const k = starsOf(st.first.length, Q.length, true), tier = ['', 'برونزي', 'فضي', 'ذهبي'][k];
+          let bx = $('.badge', res); if (!bx) { bx = el('div', 'badge'); res.insertBefore(bx, res.firstChild); }
+          bx.innerHTML = '<div class="stars-big" aria-label="' + k + ' من 3 نجوم">' + starStr(k) + '</div><div class="medal t' + k + '"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h10l6 18h-10zM44 4H34l-6 18h10z" fill="#8b6ee8"/><circle cx="32" cy="40" r="19" fill="currentColor"/><circle cx="32" cy="40" r="13" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/><path d="M32 30l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7-5.2-4.8 7-.8z" fill="#fff"/></svg></div><b class="bname"></b><small>وسام ' + tier + '</small>';
+          $('.bname', bx).textContent = L.badge || 'وسام الدرس';
+          if (k >= 2) setTimeout(confetti, 250); else burstAt(res, bx);
+        }
       };
       const build = () => {
-        list.innerHTML = ''; st.done = []; st.first = [];
+        list.innerHTML = ''; st.done = []; st.first = []; st.cel = false; const ob = $('.badge', res); if (ob) ob.remove();
         Q.forEach((q, i) => list.appendChild(buildQ(q, i, { onResult: (k, ok, tries) => { if (ok && st.done.indexOf(k) < 0) { st.done.push(k); if (tries === 1) st.first.push(k); } upd(); } })));
         math(list); upd();
       };
@@ -586,7 +631,7 @@
     $$('.ex').forEach(ex => {
       const items = $$('.sol li', ex), ans = $('.ans', ex); let k = 0;
       const nb = $('.next', ex), ab = $('.all', ex); if (!nb) return;
-      const upd = () => { items.forEach((li, i) => { li.hidden = i >= k; }); const done = k >= items.length; if (ans) ans.hidden = !done; nb.disabled = done; ab.disabled = done; nb.textContent = k === 0 ? 'ابدأ الحل خطوة بخطوة' : done ? 'اكتمل الحل' : 'الخطوة التالية (' + (k + 1) + ' من ' + items.length + ')'; };
+      const upd = () => { items.forEach((li, i) => { li.hidden = i >= k; }); const done = k >= items.length; if (ans) ans.hidden = !done; nb.disabled = done; ab.disabled = done; nb.textContent = k === 0 ? W('ابدأ الحل خطوة بخطوة') : done ? 'اكتمل الحل' : 'الخطوة التالية (' + (k + 1) + ' من ' + items.length + ')'; };
       nb.addEventListener('click', () => { k = Math.min(items.length, k + 1); upd(); }); ab.addEventListener('click', () => { k = items.length; upd(); }); upd();
     });
     $$('.term').forEach(t => t.addEventListener('click', () => t.setAttribute('aria-expanded', t.getAttribute('aria-expanded') === 'true' ? 'false' : 'true')));
@@ -596,9 +641,39 @@
     }
   }
   function initIndex() {
+    $$('[data-stars]').forEach(p => { const id = p.dataset.stars, n = +p.dataset.n || 1, k = starsOf(store.get(id + ':best', 0), n, store.get(id + ':done', 0)); p.textContent = starStr(k); p.classList.toggle('has', k > 0); p.setAttribute('aria-label', k + ' من 3 نجوم'); });
+    const J = $('[data-journey]'); if (J) {
+      let tot = 0, nd = 0; const st = $$('[data-st]', J);
+      st.forEach(li => { const id = li.dataset.st, n = +li.dataset.n || 1, k = starsOf(store.get(id + ':best', 0), n, store.get(id + ':done', 0)); tot += k; if (k) nd++; li.classList.toggle('done', k > 0); const s2 = $('.js', li); if (s2) s2.textContent = k ? starStr(k) : ''; });
+      const nxt = st.find(li => !li.classList.contains('done')); if (nxt) nxt.classList.add('next');
+      const max = st.length * 3, lv = tot === 0 ? ['ابدئي رحلتك من الدرس الأول 🌱', 0] : tot < 10 ? ['مستكشفة 🔍', 1] : tot < 20 ? ['باحثة 🧪', 2] : tot < 30 ? ['مخترعة 💡', 3] : tot < max ? ['عالِمة 🔬', 4] : ['عالِمة متألقة 🌟', 5];
+      const T = $('[data-total]'); if (T) T.textContent = tot + ' / ' + max;
+      const Lv = $('[data-level]'); if (Lv) Lv.textContent = lv[0];
+      const B = $('[data-jbar]'); if (B) B.style.width = (tot / max * 100) + '%';
+      const D = $('[data-ndone]'); if (D) D.textContent = nd;
+    }
     $$('[data-prog]').forEach(p => { const id = p.dataset.prog; const n = +p.dataset.n || 1; const b = store.get((id.indexOf(':') > 0 ? id : 'm31:' + id) + ':best', 0); p.querySelector('i').style.width = Math.min(100, b / n * 100) + '%'; if (b) p.title = 'أفضل نتيجة: ' + b + ' من ' + n; });
   }
 
+  function initLively() {
+    const lesson = !!$('#quiz-root');
+    if (lesson) {
+      const rp = el('div', 'rprog'); rp.setAttribute('aria-hidden', 'true'); rp.innerHTML = '<i></i>'; document.body.appendChild(rp);
+      const upd = () => { const h = document.documentElement.scrollHeight - innerHeight; rp.firstChild.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%'; };
+      addEventListener('scroll', upd, { passive: true }); upd();
+      const bb = el('button', 'breath-btn', '🌿 <span>استراحة دقيقة</span>'); bb.type = 'button'; bb.setAttribute('aria-label', 'استراحة تنفّس لمدة دقيقة'); document.body.appendChild(bb);
+      bb.addEventListener('click', breathe);
+    }
+    $$('.flip').forEach(f => f.addEventListener('click', () => { const o = f.getAttribute('aria-pressed') === 'true'; f.setAttribute('aria-pressed', String(!o)); if (!o) burstAt(f.parentNode, f); }));
+  }
+  function breathe() {
+    const ov = el('div', 'breath'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'استراحة تنفّس');
+    ov.innerHTML = '<div class="bx"><div class="orb"><span></span></div><p class="say">شهيق هادئ من الأنف…</p><p class="cnt"></p><p class="tip">أرخي كتفيكِ، وانظري بعيدًا عن الشاشة.</p><button type="button" class="btn p">عودة إلى الدرس</button></div>';
+    document.body.appendChild(ov); const say = $('.say', ov), cnt = $('.cnt', ov); let t = 60, ph = 0;
+    const close = () => { clearInterval(iv); ov.remove(); };
+    const iv = setInterval(() => { t--; if (t % 4 === 0) { ph = 1 - ph; say.textContent = ph ? 'زفير بطيء… كأنكِ تطفئين شمعة' : 'شهيق هادئ من الأنف…'; } cnt.textContent = t > 0 ? t + ' ثانية' : ''; if (t <= 0) { clearInterval(iv); say.textContent = 'أحسنتِ! عودي الآن بنشاط وتركيز 💪'; $('.orb', ov).classList.add('end'); } }, 1000);
+    cnt.textContent = t + ' ثانية'; $('button', ov).addEventListener('click', close); ov.addEventListener('keydown', e => { if (e.key === 'Escape') close(); }); $('button', ov).focus();
+  }
   function layout(root) {
     const lab = el('div', 'lab'); const side = el('div', 'lab-side'); const ctl = el('div', 'lab-ctl'); const out = el('div', 'lab-out'); out.setAttribute('aria-live', 'polite');
     const fig = el('div', 'fig'); side.appendChild(ctl); side.appendChild(out); lab.appendChild(side); lab.appendChild(fig); root.appendChild(lab);
@@ -624,7 +699,22 @@
     p.seg(0, 0, R + 0.4, 0, 'axis', { w: 1.8, arrow: true });
     for (let r = 1; r <= R; r++) p.text(r, 0, String(r), 'mute', { dy: 10, align: 'center', size: 11 });
   }
-  const K = { polarGrid, v3, layout, Plot, select, slider, seg, check, numIn, legend, el, tex, math, fmt, sgn, color, $, $$, evalExpr };
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function stext(parent, x, y, s, o) { o = o || {}; const e = sv('text', { x: x, y: y, 'font-size': o.size || 13, 'text-anchor': o.anchor || 'middle', fill: o.fill || '#2d2552', class: o.bold ? 'lbt' : 'lb' }, parent); e.textContent = /[\u0600-\u06ff]/.test(s) ? '\u2067' + s + '\u2069' : s; e.set = v => { e.textContent = /[\u0600-\u06ff]/.test(v) ? '\u2067' + v + '\u2069' : v; }; return e; }
+  function svgIn(parent, w, h, label) { const s = sv('svg', { viewBox: '0 0 ' + w + ' ' + h, class: 'lsvg', role: 'img', 'aria-label': label || 'رسم النشاط' }); parent.appendChild(s); return s; }
+  function loop(host, fn) {
+    let on = true, last = 0; const tick = t => { const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t; fn(dt, t / 1000); if (on) requestAnimationFrame(tick); else last = 0; };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !on) { on = true; requestAnimationFrame(tick); } else if (!e.isIntersecting) on = false; })).observe(host);
+    requestAnimationFrame(tick); return { stop() { on = false; } };
+  }
+  function mission(parent, items) {
+    const box = el('div', 'mission'); box.innerHTML = '<h4>🎯 ' + (FEM ? 'مهمّاتكِ في المختبر' : 'مهمّاتك في المختبر') + '</h4><ul></ul><p class="mdone" hidden></p>';
+    const ul = $('ul', box); const st = items.map(it => { const li = el('li', null, it.t); ul.appendChild(li); return { it, li, done: false }; });
+    parent.appendChild(box); math(box);
+    return { check(c) { st.forEach(z => { if (!z.done && z.it.ok(c)) { z.done = true; z.li.classList.add('ok'); burstAt(box, z.li); if (st.every(q => q.done)) { const d = $('.mdone', box); d.hidden = false; d.textContent = FEM ? 'أنجزتِ كل المهمّات! أنتِ عالِمة مختبر حقيقية 🌟' : 'أنجزت كل المهمّات! 🌟'; confetti(); } } }); } };
+  }
+  const K = { sv, svgIn, stext, loop, mission, burst, burstAt, confetti, FEM, W, polarGrid, v3, layout, Plot, select, slider, seg, check, numIn, legend, el, tex, math, fmt, sgn, color, $, $$, evalExpr };
   window.M31 = { K, checkAnswer, evalExpr, normStr, buildQ, sameFn };
 
   function boot() {
@@ -633,6 +723,7 @@
     if (labRoot && typeof window.LAB === 'function') { try { window.LAB(labRoot, K); } catch (e) { console.error(e); labRoot.insertAdjacentHTML('beforeend', '<p>تعذّر تشغيل النشاط في هذا المتصفح.</p>'); } }
     math(document.body);
     initExamples(); initIndex();
+    if (LIVELY) initLively();
     PLOTS.forEach(p => p.render());
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 60); }
   }

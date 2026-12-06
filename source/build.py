@@ -77,9 +77,16 @@ SUBJECTS = [
 ]
 SUBJECTS = [S for S in SUBJECTS if S['chapters']]
 GRADE = dict(dir='sec3', name='ثالث ثانوي', full='الصف الثالث الثانوي – نظام المسارات')
-GRADES = [dict(GRADE, subjects=SUBJECTS)]
 for S in SUBJECTS:
     S['all'] = [(c, ct, l, pt) for pt, c, ct, _, ls in S['chapters'] for l in ls]
+import sci
+SCI = sci.make_subject()
+GRADES = [dict(dir='mid2', name='ثاني متوسط', full='الصف الثاني المتوسط', fem=True, subjects=[SCI] if SCI['all'] else []),
+          dict(GRADE, subjects=SUBJECTS)]
+GRADES = [G for G in GRADES if G['subjects']]
+for G in GRADES:
+    for S in G['subjects']:
+        S['grade'] = G
 
 LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="rgba(255,255,255,.14)"/><path d="M6 26h20M6 26V6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M7 24c5-1 7-15 12-15s5 6 7 6" stroke="#ff9f7f" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>'
 
@@ -141,6 +148,9 @@ def deep_fix(o):
 
 def jsdump(o):
     return json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
+
+
+sci.CTX.update(HEAD=HEAD, bidi_fix=bidi_fix, jsdump=jsdump, deep_fix=deep_fix)
 
 
 def bar(S, sections, book='3-1'):
@@ -297,6 +307,8 @@ def subject_index(S):
 
 
 def grade_page(G):
+    if G.get('fem'):
+        return grade_page_fem(G)
     SUBJECTS = G['subjects']
     n_lessons = sum(len(S['all']) for S in SUBJECTS)
     n_q = sum(len(x[2]['quiz']) for S in SUBJECTS for x in S['all'])
@@ -325,6 +337,35 @@ def grade_page(G):
     return bidi_fix(''.join(out))
 
 
+def grade_page_fem(G):
+    """صفحة صف للطالبات: صيغة المؤنث والثيم الحيّ."""
+    SUBJECTS = G['subjects']
+    n_lessons = sum(len(S['all']) for S in SUBJECTS)
+    n_q = sum(len(x[2]['quiz']) for S in SUBJECTS for x in S['all'])
+    out = [sci.head('../', '%s | دروسي' % G['name'], 'دروس مصوّرة تفاعلية لطالبات %s: شرح ورسوم ومختبرات وأسئلة بتصحيح فوري' % G['full'])]
+    nav = ''.join('<a href="#%s">%s</a>' % (S['key'], S['name']) for S in SUBJECTS)
+    out.append('<header class="bar"><div class="wrap"><a class="root" href="../index.html" aria-label="دروسي: الصفحة الرئيسة">دروسي</a><a class="home" href="index.html">%s<span>%s</span></a><nav class="sec" aria-label="المواد">%s</nav></div></header>' % (sci.FLASK, G['name'], nav))
+    out.append("""<div class="shero"><div class="wrap"><div style="padding-bottom:28px">
+<h1>%s</h1>
+<p style="font-size:17px;opacity:.93">دروس مصوّرة حيّة لطالبات %s. اختاري الكتاب من غلافه لتبدئي رحلتكِ: في كل درس شرح ورسوم، ومختبر تفاعلي بمهمّات، وأسئلة تكسبين بها النجوم والأوسمة.</p>
+<div class="stats"><div><b>%d</b><span>%s</span></div><div><b>%d</b><span>درسًا مصوّرًا</span></div><div><b>%d</b><span>سؤالًا</span></div></div>
+</div><div class="art">%s</div></div></div><main>""" % (G['name'], G['full'], len(SUBJECTS), 'مادة' if len(SUBJECTS) == 1 else 'مواد', n_lessons, n_q, sci.index_art()))
+    for S in SUBJECTS:
+        parts = sorted({x[0] for x in S['chapters']})
+        books = []
+        for pt in parts:
+            ls = [x for x in S['all'] if x[3] == pt]
+            books.append('<a class="book" href="%s/index.html"><img src="../assets/covers/%s" alt="غلاف كتاب %s %s" loading="lazy"><span class="bt"><b>%s · %s</b><small class="sem">%s</small><small>%d درسًا في %d وحدات</small></span></a>' % (S['dir'], S['covers'][pt], S['name'], S['booklbl'][pt], S['name'], S['booklbl'][pt], TERM[pt], len(ls), len(S['chapters'])))
+        out.append('<section class="band subj" id="%s"><div class="wrap"><div class="sh"><h2 data-ic="🔬"><a href="%s/index.html">%s</a></h2><p>%s</p></div><div class="books">%s</div></div></section>' % (S['key'], S['dir'], S['name'], S['blurb'], ''.join(books)))
+    out.append("""<section class="band how"><div class="wrap"><div class="life">
+<div class="card"><h3>🌱 كيف أبدأ؟</h3><ol><li>اضغطي غلاف الكتاب لتفتحي رحلتكِ في المادة.</li><li>اختاري الدرس، وتابعي الشرح المصوّر ثم المختبر ثم الأسئلة.</li><li>يحفظ جهازكِ نجومكِ وأوسمتكِ، فترين تقدمكِ في صفحة الرحلة.</li></ol></div>
+<div class="card"><h3>👩‍🏫 للمعلمة</h3><p>اعرضي المختبرات التفاعلية على السبورة الذكية، واستعملي «تحققي من فهمك» داخل الشرح أثناء الحصة، وبطاقات «حقيقة أم خرافة» لبدء النقاش.</p></div>
+</div><footer class="ft" style="padding-top:22px">صفحات تعليمية تعمل دون اتصال بالإنترنت بعد تنزيلها. <a href="../index.html">دروسي</a></footer></div></section></main>
+</body></html>
+""")
+    return bidi_fix(''.join(out))
+
+
 def home_page():
     out = [HEAD.format(base='', title='دروسي | دروس تفاعلية', desc='دروسي: دروس تفاعلية مبنية على كتب وزارة التعليم: شرح متدرج وأنشطة وأسئلة بتصحيح فوري')]
     out.append('<header class="bar"><div class="wrap"><a class="home" href="index.html">%s<span>دروسي</span></a><nav class="sec" aria-label="الصفوف">%s</nav></div></header>' % (LOGO, ''.join('<a href="%s/index.html">%s</a>' % (G['dir'], G['name']) for G in GRADES)))
@@ -338,9 +379,9 @@ def home_page():
         covers = ''.join('<img src="assets/covers/%s" alt="" loading="lazy">' % S['covers'][pt] for S in G['subjects'] for pt in sorted({x[0] for x in S['chapters']}))
         subj = '، '.join(S['name'] for S in G['subjects'])
         nl = sum(len(S['all']) for S in G['subjects'])
-        out.append('<a class="grade" href="%s/index.html"><span class="gcov">%s</span><span class="gt"><b>%s</b><small>%s · %d درسًا</small><span class="go">ادخل ←</span></span></a>' % (G['dir'], covers, G['name'], subj, nl))
+        out.append('<a class="grade%s" href="%s/index.html"><span class="gcov">%s</span><span class="gt"><b>%s</b><small>%s · %d درسًا%s</small><span class="go">%s ←</span></span></a>' % (' sci' if G.get('fem') else '', G['dir'], covers, G['name'], subj, nl, ' · مصوّرة للطالبات' if G.get('fem') else '', 'ادخلي' if G.get('fem') else 'ادخل'))
     out.append("""</div></div></section>
-<section class="band install" id="install"><div class="wrap"><div class="sh"><h2>دروسي على جوالك دون إنترنت</h2><p>ثبّت دروسي مرة واحدة وأنت متصل بالإنترنت، فتُحفظ الدروس كلها في جوالك (نحو 3 ميجابايت)، وتفتحها بعد ذلك من أيقونتها دون إنترنت.</p></div>
+<section class="band install" id="install"><div class="wrap"><div class="sh"><h2>دروسي على جوالك دون إنترنت</h2><p>ثبّت دروسي مرة واحدة وأنت متصل بالإنترنت، فتُحفظ الدروس كلها في جوالك (نحو 4 ميجابايت)، وتفتحها بعد ذلك من أيقونتها دون إنترنت.</p></div>
 <p class="off-st" id="offSt" hidden></p>
 <div class="life">
 <div class="card" id="instIos"><h3>آيفون وآيباد (سفاري)</h3><ol><li>افتح <b dir="ltr">durusi.naifabdulhay.com</b> في <b>سفاري</b>.</li><li>اضغط زر <b>المشاركة</b> (مربع يخرج منه سهم) أسفل الشاشة.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li><li>افتح «دروسي» من أيقونتها مرة واحدة وأنت متصل، وانتظر ظهور عبارة «الدروس محفوظة على هذا الجهاز». بعدها تعمل دون إنترنت.</li></ol></div>
@@ -384,19 +425,21 @@ def main():
     os.makedirs(DIST)
     shutil.copytree(os.path.join(ROOT, 'assets'), os.path.join(DIST, 'assets'))
     tot_l = tot_q = 0
-    gd = os.path.join(DIST, GRADE['dir'])
-    os.makedirs(gd)
-    for S in SUBJECTS:
-        d = os.path.join(gd, S['dir'])
-        os.makedirs(d)
-        for i in range(len(S['all'])):
-            c, ct, L, pt = S['all'][i]
-            open(os.path.join(d, S['slug'](pt, L) + '.html'), 'w', encoding='utf-8').write(lesson_page(S, i))
-        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(subject_index(S))
-        nq = sum(len(x[2]['quiz']) for x in S['all'])
-        print('built', S['key'], len(S['all']), 'lessons,', nq, 'questions')
-        tot_l += len(S['all']); tot_q += nq
-    open(os.path.join(gd, 'index.html'), 'w', encoding='utf-8').write(grade_page(GRADES[0]))
+    for G in GRADES:
+        gd = os.path.join(DIST, G['dir'])
+        os.makedirs(gd)
+        for S in G['subjects']:
+            d = os.path.join(gd, S['dir'])
+            os.makedirs(d)
+            lp, ip = (sci.lesson_page, sci.index_page) if S.get('sci') else (lesson_page, subject_index)
+            for i in range(len(S['all'])):
+                c, ct, L, pt = S['all'][i]
+                open(os.path.join(d, S['slug'](pt, L) + '.html'), 'w', encoding='utf-8').write(lp(S, i))
+            open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(ip(S))
+            nq = sum(len(x[2]['quiz']) for x in S['all'])
+            print('built', S['key'], len(S['all']), 'lessons,', nq, 'questions')
+            tot_l += len(S['all']); tot_q += nq
+        open(os.path.join(gd, 'index.html'), 'w', encoding='utf-8').write(grade_page(G))
     open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8').write(home_page())
     write_pwa()
     # النطاق الخاص على GitHub Pages
