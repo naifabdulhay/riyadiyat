@@ -50,33 +50,28 @@ PHYS_CH = [
     (1, 7, 'التداخل والحيود', 'Interference and Diffraction', load_phys('a', 7)),
     (1, 8, 'الكهرباء الساكنة', 'Static Electricity', load_phys('a', 8)),
     (1, 9, 'المجالات الكهربائية', 'Electric Fields', load_phys('a', 9)),
-    (2, 10, 'الكهرباء التيارية', 'Current Electricity', load_phys('b', 1)),
-    (2, 11, 'دوائر التوالي والتوازي الكهربائية', 'Series and Parallel Circuits', load_phys('b', 2)),
-    (2, 12, 'المجالات المغناطيسية', 'Magnetic Fields', load_phys('b', 3)),
-    (2, 13, 'الحث الكهرومغناطيسي', 'Electromagnetic Induction', load_phys('b', 4)),
-    (2, 14, 'الكهرومغناطيسية', 'Electromagnetism', load_phys('b', 5)),
-    (2, 15, 'نظرية الكم', 'Quantum Theory', load_phys('b', 6)),
-    (2, 16, 'الذرة', 'The Atom', load_phys('b', 7)),
-    (2, 17, 'إلكترونيات الحالة الصلبة', 'Solid-State Electronics', load_phys('b', 8)),
-    (2, 18, 'الفيزياء النووية', 'Nuclear Physics', load_phys('b', 9)),
+    (2, 1, 'الكهرباء التيارية', 'Current Electricity', load_phys('b', 1)),
+    (2, 2, 'دوائر التوالي والتوازي الكهربائية', 'Series and Parallel Circuits', load_phys('b', 2)),
+    (2, 3, 'المجالات المغناطيسية', 'Magnetic Fields', load_phys('b', 3)),
+    (2, 4, 'الحث الكهرومغناطيسي', 'Electromagnetic Induction', load_phys('b', 4)),
+    (2, 5, 'الكهرومغناطيسية', 'Electromagnetism', load_phys('b', 5)),
+    (2, 6, 'نظرية الكم', 'Quantum Theory', load_phys('b', 6)),
+    (2, 7, 'الذرة', 'The Atom', load_phys('b', 7)),
+    (2, 8, 'إلكترونيات الحالة الصلبة', 'Solid-State Electronics', load_phys('b', 8)),
+    (2, 9, 'الفيزياء النووية', 'Nuclear Physics', load_phys('b', 9)),
 ]
 PHYS_CH = [c for c in PHYS_CH if c[4]]
-# كتاب واحد: فصول الجزء الثاني تُكمل الترقيم (10–18)، ويبقى رقمها في الكتاب المطبوع 3-2 للإشارة
-for _pt, _c, _t, _e, _ls in PHYS_CH:
-    if _pt == 2:
-        for _L in _ls:
-            if 'src' not in _L:
-                _L['src'] = _L['id']; _L['id'] = '%d-%s' % (_c, _L['id'].split('-', 1)[1])
 
-BOOK_NO = '3'  # الجزءان 3-1 و 3-2 كتاب واحد
+BOOK = {1: '3-1', 2: '3-2'}
+TERM = {1: 'الفصل الدراسي الأول', 2: 'الفصل الدراسي الثاني'}
 SUBJECTS = [
     dict(key='math', dir='math', name='الرياضيات', short='رياضيات', store='m31', chapters=MATH_CH,
          slug=lambda pt, L: L['id'], lab=lambda pt, L: os.path.join(ROOT, 'labs', L['id'] + '.js'),
-         cover='math-3.jpg', printed=lambda pt, c: None,
+         covers={1: 'math-3-1.jpg', 2: 'math-3-2.jpg'},
          blurb='الدوال، والأسية واللوغاريتمية، والمثلثات، والقطوع، والمتجهات، والأعداد المركبة، والإحصاء، والنهايات والاشتقاق.'),
     dict(key='phys', dir='phys', name='الفيزياء', short='فيزياء', store='p31', chapters=PHYS_CH,
-         slug=lambda pt, L: ('a' if pt == 1 else 'b') + L.get('src', L['id']), lab=lambda pt, L: os.path.join(ROOT, 'labs', 'phys', ('a' if pt == 1 else 'b') + L.get('src', L['id']) + '.js'),
-         cover='phys-3.jpg', printed=lambda pt, c: (c - 9) if pt == 2 else None,
+         slug=lambda pt, L: ('a' if pt == 1 else 'b') + L['id'], lab=lambda pt, L: os.path.join(ROOT, 'labs', 'phys', ('a' if pt == 1 else 'b') + L['id'] + '.js'),
+         covers={1: 'phys-3-1.jpg', 2: 'phys-3-2.jpg'},
          blurb='الموائع، والموجات والصوت، والضوء والمرايا والعدسات، والكهرباء الساكنة والتيارية، والمغناطيسية، والكم والذرة والنواة.'),
 ]
 SUBJECTS = [S for S in SUBJECTS if S['chapters']]
@@ -139,7 +134,7 @@ def jsdump(o):
     return json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
 
 
-def bar(S, sections, book=BOOK_NO):
+def bar(S, sections, book='3-1'):
     links = ''.join('<a href="#%s">%s</a>' % (i, t) for i, t in sections)
     return '<header class="bar"><div class="wrap"><a class="root" href="../../index.html" aria-label="دروسي: الصفحة الرئيسة">دروسي</a><a class="root" href="../index.html" aria-label="كتب %s">%s</a><a class="home" href="index.html" aria-label="فهرس %s">%s<span>%s %s</span></a><nav class="sec" aria-label="أقسام الدرس">%s</nav></div></header>' % (GRADE['name'], GRADE['name'], S['name'], LOGO, S['short'], book, links)
 
@@ -149,13 +144,13 @@ def lesson_page(S, idx):
     c, ctitle, L, part = ALL[idx]
     lid = L['id']
     slug = S['slug'](part, L)
-    book = BOOK_NO
+    book = BOOK[part]
     out = [HEAD.format(base='../../', title='%s %s | %s %s | دروسي' % (lid, L['title'], S['short'], book), desc=html.escape('درس %s %s من كتاب %s %s للصف الثالث الثانوي - شرح متدرج ونشاط تفاعلي واختبار فهم' % (lid, L['title'], S['name'], book)))]
     out.append(bar(S, [('goals', 'الأهداف'), ('vocab', 'المفردات'), ('learn', 'الشرح'), ('life', 'من حياتنا'), ('lab', 'النشاط'), ('quiz', 'اختبر فهمك'), ('sum', 'الملخص')], book))
     out.append("""<div class="hero"><div class="grid-bg"></div><div class="wrap">
-<div><div class="chap">%s %s · الفصل %d · %s%s</div><div class="num">%s</div><h1>%s</h1><div class="en">%s</div><div style="height:24px"></div></div>
+<div><div class="chap">%s %s · الفصل %d · %s</div><div class="num">%s</div><h1>%s</h1><div class="en">%s</div><div style="height:24px"></div></div>
 <div class="why"><h2>لماذا؟</h2>%s</div></div></div>
-<main>""" % (S['name'], book, c, ctitle, (' · الفصل %d في الطبعة الورقية <span dir="ltr">3-2</span>' % S['printed'](part, c)) if S['printed'](part, c) else '', lid, L['title'], L['en'], md(L['why'])))
+<main>""" % (S['name'], book, c, ctitle, lid, L['title'], L['en'], md(L['why'])))
     now = ''.join('<li>%s</li>' % inline(x) for x in L['now'])
     out.append("""<section class="band" id="goals"><div class="wrap"><div class="sh"><h2>أهداف الدرس وفكرته الأساسية</h2></div>
 <div class="goals"><div class="card"><h3>فيما سبق</h3>%s</div><div class="card"><h3>والآن</h3><ul>%s</ul></div></div>
@@ -263,27 +258,30 @@ def subject_index(S):
     n_lessons = len(ALL)
     n_q = sum(len(x[2]['quiz']) for x in ALL)
     n_types = len({q['t'] for x in ALL for q in x[2]['quiz']})
-    books = BOOK_NO
-    out = [HEAD.format(base='../../', title='%s %s تفاعلية | دروسي' % (S['name'], books), desc='جميع دروس كتاب %s %s للصف الثالث الثانوي في صفحات تفاعلية' % (S['name'], books))]
-    out.append('<header class="bar"><div class="wrap"><a class="root" href="../../index.html" aria-label="دروسي: الصفحة الرئيسة">دروسي</a><a class="root" href="../index.html" aria-label="كتب %s">%s</a><a class="home" href="index.html">%s<span>%s %s</span></a><nav class="sec" aria-label="أقسام الصفحة"><a href="#book">الفصول</a><a href="#how">طريقة الاستخدام</a></nav></div></header>' % (GRADE['name'], GRADE['name'], LOGO, S['short'], books))
+    parts = sorted({x[0] for x in CH})
+    books = ' و '.join(BOOK[p] for p in parts)
+    out = [HEAD.format(base='../../', title='%s %s تفاعلية | دروسي' % (S['name'], books), desc='جميع دروس %s %s للصف الثالث الثانوي في صفحات تفاعلية' % (S['name'], books))]
+    nav = ''.join('<a href="#part%d">%s</a>' % (p, TERM[p]) for p in parts)
+    out.append('<header class="bar"><div class="wrap"><a class="root" href="../../index.html" aria-label="دروسي: الصفحة الرئيسة">دروسي</a><a class="root" href="../index.html" aria-label="كتب %s">%s</a><a class="home" href="index.html">%s<span>%s %s</span></a><nav class="sec" aria-label="أجزاء الكتاب">%s<a href="#how">طريقة الاستخدام</a></nav></div></header>' % (GRADE['name'], GRADE['name'], LOGO, S['short'], books, nav))
     art = hero_art() if S['key'] == 'math' else phys_art()
     out.append("""<div class="ihero"><div class="wrap"><div>
 <h1>%s %s كما تُفهَم: اشرح، جرّب، ثم اختبر نفسك</h1>
 <p>دروس الكتاب للصف الثالث الثانوي (نظام المسارات) في صفحات تفاعلية: أهداف كل درس ومفرداته، وشرح متدرج بأمثلة محلولة، ونشاط تغيّر فيه القيم وترى أثرها فورًا، وأسئلة متنوعة تصحّح إجابتك وتلمّح لك.</p>
 <div class="stats"><div><b>%d</b><span>فصلًا</span></div><div><b>%d</b><span>درسًا تفاعليًّا</span></div><div><b>%d</b><span>سؤالًا مع تغذية راجعة</span></div><div><b>%d</b><span>نوعًا من الأسئلة</span></div></div>
 </div><div class="art">%s</div></div></div><main>""" % (S['name'], books, len(CH), n_lessons, n_q, n_types, art))
-    out.append('<div class="part" id="book"><div class="wrap"><img class="pcov" src="../../assets/covers/%s" alt="غلاف كتاب %s %s" loading="lazy"><h2>كتاب %s <span dir="ltr">%s</span> · الفصول من %d إلى %d</h2></div></div>' % (S['cover'], S['name'], books, S['name'], books, CH[0][1], CH[-1][1]))
-    for pt, c, ct, en, ls in CH:
-        cards = ''.join('<a class="lc" href="%s.html"><span class="ln">%s</span><span><b>%s</b><small>%s</small><span class="pg" data-prog="%s:%s" data-n="%d"><i></i></span></span></a>' % (S['slug'](pt, l), l['id'], l['title'], html.escape(l['lab']['title']), S['store'], S['slug'](pt, l), len(l['quiz'])) for l in ls)
-        pr = S['printed'](pt, c)
-        note = ' <small class="pn-note">(الفصل %d في الطبعة الورقية <span dir="ltr">3-2</span>)</small>' % pr if pr else ''
-        out.append('<section class="band" id="c%d"><div class="wrap"><div class="chap-h"><span class="cn">%d</span><div><h2>%s%s</h2><p dir="ltr" style="text-align:right">%s</p></div></div><div class="lessons">%s</div></div></section>' % (c, c, ct, note, en, cards))
+    for pt in parts:
+        out.append('<div class="part" id="part%d"><div class="wrap"><img class="pcov" src="../../assets/covers/%s" alt="غلاف كتاب %s %s" loading="lazy"><h2>%s · %s <span dir="ltr">%s</span></h2></div></div>' % (pt, S['covers'][pt], S['name'], BOOK[pt], TERM[pt], S['name'], BOOK[pt]))
+        for p_, c, ct, en, ls in CH:
+            if p_ != pt:
+                continue
+            cards = ''.join('<a class="lc" href="%s.html"><span class="ln">%s</span><span><b>%s</b><small>%s</small><span class="pg" data-prog="%s:%s" data-n="%d"><i></i></span></span></a>' % (S['slug'](pt, l), l['id'], l['title'], html.escape(l['lab']['title']), S['store'], S['slug'](pt, l), len(l['quiz'])) for l in ls)
+            out.append('<section class="band" id="p%dc%d"><div class="wrap"><div class="chap-h"><span class="cn">%d</span><div><h2>%s</h2><p dir="ltr" style="text-align:right">%s</p></div></div><div class="lessons">%s</div></div></section>' % (pt, c, c, ct, en, cards))
     out.append("""<section class="band how" id="how"><div class="wrap"><div class="sh"><h2>طريقة الاستخدام</h2></div><div class="life">
 <div class="card"><h3>للطالب</h3><ol><li>افتح الدرس، واقرأ الأهداف والمفردات.</li><li>تابع الشرح، واضغط «ابدأ الحل خطوة بخطوة» في كل مثال.</li><li>حرّك أشرطة النشاط التفاعلي وراقب النتيجة وتفسيرها.</li><li>أجب عن أسئلة «اختبر فهمك»، واستعن بالتلميح عند الخطأ.</li></ol></div>
 <div class="card"><h3>للمعلم</h3><ol><li>اعرض النشاط التفاعلي على السبورة الذكية لتقديم الفكرة.</li><li>استعمل أسئلة «تحقق من فهمك» داخل الشرح أثناء الحصة.</li><li>كلّف الطلاب بالاختبار في نهاية الدرس، والشريط تحت كل درس يُظهر أفضل نتيجة على جهاز الطالب.</li></ol></div>
 <div class="card"><h3>أنواع الأسئلة</h3><p>اختيار من متعدد، واختيار كل الإجابات الصحيحة، وصواب أم خطأ، وإجابة قصيرة، وتطبيق عملي، وأكمل الفراغات، ومطابقة، وتصنيف، وترتيب خطوات، واكتشف الخطأ، وتحديد نقطة على الرسم.</p></div>
 <div class="card"><h3>كتابة الإجابات</h3><p>اكتب الأعداد بالأرقام العربية أو الهندية، والكسور هكذا: 3/4، والجذر: √5 أو sqrt(5)، والقوة: 2^3، والعدد العلمي: 3.2e-19 أو 3.2×10^-19، وافصل بين أكثر من حل بفاصلة.</p></div>
-</div><footer class="ft" style="padding-top:22px">مبنية على أهداف ومفردات كتاب %s %s (بجزأيه)، المرحلة الثانوية – نظام المسارات – السنة الثالثة. <a href="../index.html">كتب %s</a> · <a href="../../index.html">دروسي</a></footer></div></section></main>
+</div><footer class="ft" style="padding-top:22px">مبنية على أهداف ومفردات كتابي %s %s، المرحلة الثانوية – نظام المسارات – السنة الثالثة. <a href="../index.html">كتب %s</a> · <a href="../../index.html">دروسي</a></footer></div></section></main>
 </body></html>
 """ % (S['name'], books, GRADE['name']))
     return bidi_fix(''.join(out))
@@ -302,8 +300,12 @@ def grade_page(G):
 <div class="stats"><div><b>%d</b><span>%s</span></div><div><b>%d</b><span>درسًا تفاعليًّا</span></div><div><b>%d</b><span>سؤالًا</span></div></div>
 </div></div></div><main>""" % (G['name'], G['full'], len(SUBJECTS), 'مادتان' if len(SUBJECTS) == 2 else 'مواد', n_lessons, n_q))
     for S in SUBJECTS:
-        chs = [x[1] for x in S['chapters']]
-        books = ['<a class="book" href="%s/index.html"><img src="../assets/covers/%s" alt="غلاف كتاب %s %s" loading="lazy"><span class="bt"><b>%s <span dir="ltr">%s</span></b><small>الفصول من %d إلى %d · %d درسًا</small></span></a>' % (S['dir'], S['cover'], S['name'], BOOK_NO, S['name'], BOOK_NO, chs[0], chs[-1], len(S['all']))]
+        parts = sorted({x[0] for x in S['chapters']})
+        books = []
+        for pt in parts:
+            ls = [x for x in S['all'] if x[3] == pt]
+            chs = sorted({x[0] for x in ls})
+            books.append('<a class="book" href="%s/index.html#part%d"><img src="../assets/covers/%s" alt="غلاف كتاب %s %s" loading="lazy"><span class="bt"><b>%s <span dir="ltr">%s</span></b><small class="sem">%s</small><small>الفصول من %d إلى %d · %d درسًا</small></span></a>' % (S['dir'], pt, S['covers'][pt], S['name'], BOOK[pt], S['name'], BOOK[pt], TERM[pt], chs[0], chs[-1], len(ls)))
         out.append('<section class="band subj" id="%s"><div class="wrap"><div class="sh"><h2><a href="%s/index.html">%s</a></h2><p>%s</p></div><div class="books">%s</div></div></section>' % (S['key'], S['dir'], S['name'], S['blurb'], ''.join(books)))
     out.append("""<section class="band how"><div class="wrap"><div class="life">
 <div class="card"><h3>كيف أبدأ؟</h3><ol><li>اضغط غلاف الكتاب لتفتح فهرس دروسه.</li><li>اختر الدرس، وتابع الشرح والنشاط والأسئلة.</li><li>يحفظ جهازك أفضل نتيجة لكل درس، فترى تقدمك في الفهرس.</li></ol></div>
@@ -324,7 +326,7 @@ def home_page():
 <div class="stats"><div><b>%d</b><span>%s</span></div><div><b>%d</b><span>درسًا تفاعليًّا</span></div></div>
 </div></div></div><main><section class="band"><div class="wrap"><div class="sh"><h2>الصفوف</h2></div><div class="grades">""" % (len(GRADES), 'صف' if len(GRADES) == 1 else 'صفوف', n_lessons))
     for G in GRADES:
-        covers = ''.join('<img src="assets/covers/%s" alt="" loading="lazy">' % S['cover'] for S in G['subjects'])
+        covers = ''.join('<img src="assets/covers/%s" alt="" loading="lazy">' % S['covers'][pt] for S in G['subjects'] for pt in sorted({x[0] for x in S['chapters']}))
         subj = '، '.join(S['name'] for S in G['subjects'])
         nl = sum(len(S['all']) for S in G['subjects'])
         out.append('<a class="grade" href="%s/index.html"><span class="gcov">%s</span><span class="gt"><b>%s</b><small>%s · %d درسًا</small><span class="go">ادخل ←</span></span></a>' % (G['dir'], covers, G['name'], subj, nl))
