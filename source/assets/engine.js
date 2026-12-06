@@ -638,3 +638,35 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* دروسي على الجوال: حفظ الموقع للعمل دون إنترنت، وزر التثبيت على أندرويد */
+(function () {
+  'use strict';
+  const me = document.currentScript;
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || !me) return;
+  const base = me.src.replace(/assets\/engine\.js(\?.*)?$/, '');
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferred = e;
+    const b = document.getElementById('instBtn'); if (b) b.hidden = false;
+  });
+  function setStatus(txt) { const st = document.getElementById('offSt'); if (st) { st.hidden = false; st.textContent = txt; } }
+  function ask() { if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('status'); }
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === 'status') setStatus(d.cached >= d.total ? '✓ الدروس محفوظة على هذا الجهاز، وتعمل دون إنترنت.' : 'جارٍ حفظ الدروس على هذا الجهاز… (' + d.cached + ' من ' + d.total + ')');
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', ask);
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(base + 'sw.js', { scope: base })
+      .then(() => { if (!navigator.serviceWorker.controller && document.getElementById('offSt')) setStatus('جارٍ حفظ الدروس على هذا الجهاز…'); })
+      .catch(() => { const st = document.getElementById('offSt'); if (st) st.hidden = true; });
+    navigator.serviceWorker.ready.then(ask);
+    const b = document.getElementById('instBtn');
+    if (b) b.addEventListener('click', () => { if (!deferred) return; deferred.prompt(); deferred.userChoice.finally(() => { deferred = null; b.hidden = true; }); });
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const a = document.getElementById('instIos'), n = document.getElementById('instAnd');
+    if (ios && a && n && a.parentNode === n.parentNode) a.parentNode.insertBefore(a, n);
+    if (!ios && /Android/.test(navigator.userAgent) && a && n) n.parentNode.insertBefore(n, a);
+  });
+})();

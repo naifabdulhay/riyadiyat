@@ -1,4 +1,5 @@
 """يبني موقع «دروسي» (الرياضيات والفيزياء) في مجلد dist."""
+import hashlib
 import json, os, re, shutil, sys, html, math
 sys.path.insert(0, os.path.dirname(__file__))
 from content.kit import md, inline
@@ -89,6 +90,14 @@ HEAD = '''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+<meta name="theme-color" content="#0b5d57">
+<link rel="manifest" href="{base}manifest.webmanifest">
+<link rel="icon" type="image/png" href="{base}assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="{base}assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دروسي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="{base}assets/fonts.css">
 <link rel="stylesheet" href="{base}assets/katex/katex.min.css">
 <link rel="stylesheet" href="{base}assets/engine.css">
@@ -330,11 +339,43 @@ def home_page():
         subj = '، '.join(S['name'] for S in G['subjects'])
         nl = sum(len(S['all']) for S in G['subjects'])
         out.append('<a class="grade" href="%s/index.html"><span class="gcov">%s</span><span class="gt"><b>%s</b><small>%s · %d درسًا</small><span class="go">ادخل ←</span></span></a>' % (G['dir'], covers, G['name'], subj, nl))
-    out.append("""</div></div></section></main>
+    out.append("""</div></div></section>
+<section class="band install" id="install"><div class="wrap"><div class="sh"><h2>دروسي على جوالك دون إنترنت</h2><p>ثبّت دروسي مرة واحدة وأنت متصل بالإنترنت، فتُحفظ الدروس كلها في جوالك (نحو 3 ميجابايت)، وتفتحها بعد ذلك من أيقونتها دون إنترنت.</p></div>
+<p class="off-st" id="offSt" hidden></p>
+<div class="life">
+<div class="card" id="instIos"><h3>آيفون وآيباد (سفاري)</h3><ol><li>افتح <b dir="ltr">durusi.naifabdulhay.com</b> في <b>سفاري</b>.</li><li>اضغط زر <b>المشاركة</b> (مربع يخرج منه سهم) أسفل الشاشة.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li><li>افتح «دروسي» من أيقونتها مرة واحدة وأنت متصل، وانتظر ظهور عبارة «الدروس محفوظة على هذا الجهاز». بعدها تعمل دون إنترنت.</li></ol></div>
+<div class="card" id="instAnd"><h3>أندرويد (كروم)</h3><button class="btn inst-btn" id="instBtn" type="button" hidden>ثبّت دروسي على الجوال</button><ol><li>افتح <b dir="ltr">durusi.naifabdulhay.com</b> في <b>كروم</b>.</li><li>اضغط الزر أعلاه إن ظهر، أو افتح القائمة <b>⋮</b> واختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>افتح «دروسي» من أيقونتها مرة واحدة وأنت متصل، وانتظر ظهور عبارة «الدروس محفوظة على هذا الجهاز». بعدها تعمل دون إنترنت.</li></ol></div>
+</div><p class="note">إذا أُضيفت دروس جديدة أو عُدّلت، يأخذ الجوال النسخة الجديدة تلقائيًّا في أول مرة يُفتح فيها والإنترنت متصل. ونتائجك محفوظة في جوالك.</p></div></section></main>
 <footer class="ft wrap" style="padding:22px 0 40px">دروسي: صفحات تعليمية تفاعلية تعمل دون اتصال بالإنترنت بعد تنزيلها، وستُضاف صفوف ومواد أخرى لاحقًا.</footer>
 </body></html>
 """)
     return bidi_fix(''.join(out))
+
+
+def write_pwa():
+    """تطبيق ويب يُثبَّت على الآيفون والأندرويد ويعمل دون إنترنت: ملف التعريف وعامل الخدمة الذي يحفظ الموقع كله."""
+    manifest = {
+        'name': 'دروسي', 'short_name': 'دروسي', 'lang': 'ar', 'dir': 'rtl',
+        'description': 'دروس تفاعلية مبنية على كتب وزارة التعليم، تعمل دون إنترنت',
+        'start_url': './index.html', 'scope': './', 'display': 'standalone',
+        'background_color': '#f6f4ee', 'theme_color': '#0b5d57',
+        'icons': [{'src': 'assets/icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any maskable'},
+                  {'src': 'assets/icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}],
+    }
+    open(os.path.join(DIST, 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps(manifest, ensure_ascii=False, indent=1))
+    files, h = [], hashlib.sha256()
+    for dp, dn, fn in os.walk(DIST):
+        dn.sort()
+        for f in sorted(fn):
+            rel = os.path.relpath(os.path.join(dp, f), DIST).replace(os.sep, '/')
+            if rel in ('CNAME', 'sw.js'):
+                continue
+            files.append('./' + rel)
+            h.update(rel.encode()); h.update(open(os.path.join(dp, f), 'rb').read())
+    sw = open(os.path.join(ROOT, 'sw.template.js'), encoding='utf-8').read()
+    sw = sw.replace('__VERSION__', 'durusi-' + h.hexdigest()[:12]).replace('__FILES__', json.dumps(files))
+    open(os.path.join(DIST, 'sw.js'), 'w', encoding='utf-8').write(sw)
+    print('offline app:', len(files), 'files cached')
 
 
 def main():
@@ -357,6 +398,7 @@ def main():
         tot_l += len(S['all']); tot_q += nq
     open(os.path.join(gd, 'index.html'), 'w', encoding='utf-8').write(grade_page(GRADES[0]))
     open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8').write(home_page())
+    write_pwa()
     # النطاق الخاص على GitHub Pages
     open(os.path.join(DIST, 'CNAME'), 'w').write('durusi.naifabdulhay.com\n')
     print('total', tot_l, 'lessons,', tot_q, 'questions')

@@ -324,3 +324,6 @@ section.band:nth-of-type(even) .mg svg{background:var(--bg)}
   .bar .sec{order:9;flex:1 1 100%;margin-inline-start:0;padding-bottom:6px}
 }
 .book .bt small{display:block}.book .bt small.sem{color:var(--ink);font-weight:700;margin:2px 0}
+.install .off-st{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--teal-soft);color:var(--teal);font-weight:700}
+.install .inst-btn{background:var(--teal);color:#fff;border:0;margin:4px 0 10px;width:100%}
+.install .note{color:var(--mute);margin-top:14px;font-size:14px}
