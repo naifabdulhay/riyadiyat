@@ -323,3 +323,4 @@ section.band:nth-of-type(even) .mg svg{background:var(--bg)}
   .bar .wrap{flex-wrap:wrap;row-gap:2px;padding-top:6px;min-height:48px}
   .bar .sec{order:9;flex:1 1 100%;margin-inline-start:0;padding-bottom:6px}
 }
+.chap-h h2 .pn-note{font-size:13px;font-weight:500;color:var(--mute);margin-inline-start:6px;display:inline-block}
